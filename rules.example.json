@@ -1,0 +1,95 @@
+{
+  "scan_folder": "INBOX",
+  "scan_limit": 2000,
+  "older_than_days": 90,
+  "max_per_run": 200,
+  "big_attachment_mb": 5,
+  "label_prefix": "Bot",
+  "protected_labels": [],
+  "allow_senders": [],
+  "label_rules": [],
+  "trash_categories": [
+    "promotions"
+  ],
+  "category_age_days": {},
+  "trash_senders": [],
+  "desktop_categories": {
+    "Images": [
+      "jpg",
+      "jpeg",
+      "png",
+      "gif",
+      "heic",
+      "webp",
+      "bmp",
+      "tiff",
+      "tif",
+      "svg"
+    ],
+    "Documents": [
+      "pdf",
+      "doc",
+      "docx",
+      "txt",
+      "rtf",
+      "odt",
+      "pages",
+      "md"
+    ],
+    "Spreadsheets": [
+      "xls",
+      "xlsx",
+      "csv",
+      "numbers",
+      "ods"
+    ],
+    "Presentations": [
+      "ppt",
+      "pptx",
+      "key",
+      "odp"
+    ],
+    "Archives": [
+      "zip",
+      "rar",
+      "7z",
+      "tar",
+      "gz",
+      "tgz"
+    ],
+    "Installers": [
+      "dmg",
+      "pkg",
+      "exe",
+      "msi",
+      "deb",
+      "iso"
+    ],
+    "Audio": [
+      "mp3",
+      "wav",
+      "flac",
+      "m4a",
+      "aac",
+      "ogg"
+    ],
+    "Video": [
+      "mp4",
+      "mov",
+      "mkv",
+      "avi",
+      "webm"
+    ],
+    "Code": [
+      "py",
+      "js",
+      "ts",
+      "html",
+      "css",
+      "json",
+      "sh"
+    ]
+  },
+  "sorted_dir_name": "Sorted",
+  "recent_minutes": 10
+}

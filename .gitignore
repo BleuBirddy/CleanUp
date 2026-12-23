@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.venv/
+
+# Local secrets and personal data: never commit these
+.env
+credentials
+rules.json
+reports/
+undo/
+
+# macOS
+.DS_Store
