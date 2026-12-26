@@ -7,8 +7,8 @@ simple window, runs on Python 3.9 or newer, and needs nothing but the Python sta
 
 > **Version 0.1: early and not yet proven.** It has been tested by automated tests that use fake mail servers and
 > temporary folders, and by small real checks on one personal Gmail account (one test message, then small batches
-> in a large inbox). It has not been run against any other provider, Windows or Linux, and has not been tried at
-> the scale of hundreds of messages per run. Read "Status and limits" below before pointing it at mail you care
+> in a large inbox). The automated tests also pass on Windows and Linux, but nobody has used it for real there,
+> and it has not been run against any other provider. Read "Status and limits" below before pointing it at mail you care
 > about.
 
 ## Safety summary
@@ -592,8 +592,8 @@ folders. **The real-world use so far** was on one personal Gmail account with ab
 Python 3.14, on 2026-12-21 and 2026-12-22 (details below). About 64,600 messages were moved to Trash there, in many
 runs: old Promotions, Social, Updates and Forums mail, a narrow set of bulk Primary mail, and mail from a few named
 senders. Every logged move was checked against the server afterwards. The desktop sorter has been run with the real
-command in a temporary folder and previewed on a real Desktop. Nothing has been run against any other provider,
-Windows or Linux, and mailbox use through the window has not been verified.
+command in a temporary folder and previewed on a real Desktop. It has not been used for real against any other
+provider or on Windows or Linux, and mailbox use through the window has not been verified.
 
 Tested on:
 
@@ -607,16 +607,15 @@ Tested on:
 | AOL Mail | not yet tested |
 | Other IMAP servers | not yet tested |
 | macOS | automated tests, the Gmail use above, and a real desktop sorter run in a temporary folder |
-| Windows | not yet tested |
-| Linux | not yet tested |
+| Windows | automated tests pass; not yet used for real |
+| Linux | automated tests pass; not yet used for real |
 
-"Not yet tested" means nobody has used CleanUp for real on that provider or system. The automated tests, which use
-fake servers and temporary folders, have so far been run only on macOS, with Python 3.14 and with Python 3.9.6
-(the window tests are skipped on a Python without tkinter). The window's tests drive it without showing it, on
-Tk 8.5 and on Tk 9.1 under macOS. Opened for real on that Mac, Tk 8.5 showed a blank window and Tk 9.1 drew it
-correctly; Tk 8.6 has not been tried. The workflow in `.github/workflows/tests.yml` is set up to run the tests on Ubuntu, macOS
-and Windows with Python 3.9, 3.12 and 3.13, but it has not been run yet, and even when it passes it is not a test
-against real mail or a real desktop.
+"Not yet tested" means nobody has used CleanUp for real on that provider or system. The automated tests use fake
+mail servers and temporary folders. On GitHub Actions they pass on Ubuntu, macOS and Windows with Python 3.9, 3.12
+and 3.13 (on Ubuntu, 3.9 runs on the 24.04 image). Some tests are skipped where they cannot run: the window tests
+where there is no tkinter or display, and a few that need macOS or Linux file behaviour are skipped on Windows. The
+window's tests drive it without showing it. Opened for real on the test Mac, Tk 8.5 showed a blank window and Tk 9.1
+drew it correctly; Tk 8.6 has not been tried. A passing test run is not a test against real mail or a real desktop.
 
 Known limits:
 
