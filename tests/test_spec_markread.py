@@ -28,6 +28,8 @@ from cleanup import cli
 from cleanup.mail_imap import MailSession
 
 from tests.fake_imap import PASSWORD, FakeIMAP
+from tests import shell_quoted
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 DRY_RUN = "Dry run: nothing was changed. Add --apply to do it."
@@ -216,7 +218,7 @@ class ApplySpecTests(SpecCase):
         self.assertIn("Undo file: %s" % files[0], out)
         self.assertRegex(out, r"Marked as read: 3, failed: 0\.")
         self.assertIn("cleanup undo", out)
-        self.assertIn("--user me@example.org", out)
+        self.assertIn("--user %s" % shell_quoted("me@example.org"), out)
 
     def test_the_log_entries_have_the_documented_shape(self) -> None:
         self.add(3, 100)

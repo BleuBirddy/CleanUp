@@ -201,7 +201,7 @@ class CommandLineTests(Mailbox):
         self.assertIn("Moved: 3, skipped: 0, failed: 0.", out)
         self.assertEqual(fake.uids("INBOX"), [])
         self.assertTrue(any(re.fullmatch(r"UID SEARCH UID [\d,:]+", c) for c in fake.commands))   # the proof
-        path = re.search(r"cleanup undo (\S+) --user", out).group(1)
+        path = re.search(r"cleanup undo (\S+) --user", out).group(1).strip("'\"")
         entries = json.loads(Path(path).read_text(encoding="utf-8"))["entries"]
         self.assertEqual(sorted(set(e["state"] for e in entries)), ["done"])
         self.assertEqual({e["action"] for e in entries}, {"trash"})

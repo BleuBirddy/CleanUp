@@ -35,6 +35,8 @@ from cleanup.undo import UndoError, UndoLog
 from tests.fake_imap import PASSWORD, FakeIMAP
 from tests.scripted_imap import ScriptedServer, ok
 from tests.test_mail_imap import INBOX_VALIDITY, MailTestCase
+from tests import shell_quoted
+import sys
 
 SEEN = "\\Seen"
 STORE_SEEN = "UID STORE %s +FLAGS.SILENT (\\Seen)"
@@ -952,7 +954,8 @@ class ApplyCliTests(CliCase):
         path = self.undo_files[0]
         self.assertEqual(lines[3], "Undo file: %s" % path)
         self.assertEqual(lines[4], "Marked as read: 1203, failed: 0.")
-        self.assertEqual(lines[-1], "To undo, run: cleanup undo %s --user me@example.org" % path)
+        self.assertEqual(lines[-1], "To undo, run: cleanup undo %s --user %s"
+                         % (shell_quoted(path), shell_quoted("me@example.org")))
         self.assertIn("unread again", out)                     # the caveat is said too
         self.assertNotIn(DRY_RUN, out)
         self.assertEqual(unread(fake), list(range(1204, 1254)))

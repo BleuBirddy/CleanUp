@@ -896,7 +896,7 @@ class SenderCliTests(CliCase):
     def test_the_undo_file_reverses_it(self) -> None:
         fake = self.mailbox()
         _code, out, _err = self.run_cli("trash", "--sender", "amazon.com", "--apply")
-        path = re.search(r"cleanup undo (\S+) --user", out).group(1)
+        path = re.search(r"cleanup undo (\S+) --user", out).group(1).strip("'\"")
         code, out, err = self.run_cli("undo", path)
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(len(fake.uids("INBOX")), 10)

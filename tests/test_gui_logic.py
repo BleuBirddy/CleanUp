@@ -183,7 +183,7 @@ class FormatResultTests(unittest.TestCase):
         text = format_result(result, Path("/tmp/example/undo/desktop-1.json"))
         self.assertIn("Done: 2. Skipped: 1. Failed: 1.", text)
         self.assertIn("  - a.pdf: disk full", text)
-        self.assertIn("Undo file: /tmp/example/undo/desktop-1.json", text)
+        self.assertIn("Undo file: %s" % Path("/tmp/example/undo/desktop-1.json"), text)
 
     def test_many_failures_are_cut(self):
         result = ApplyResult(failed=[("f%d" % i, "no") for i in range(8)])
@@ -209,13 +209,13 @@ class TrashWordingTests(unittest.TestCase):
 class StoppedTextTests(unittest.TestCase):
     def test_a_dropped_connection_names_the_undo_file_and_the_uncertain_message(self):
         text = stopped_text("Moving failed: connection reset", Path("/tmp/example/undo/mail-1.json"), True)
-        self.assertIn("Undo file: /tmp/example/undo/mail-1.json", text)
+        self.assertIn("Undo file: %s" % Path("/tmp/example/undo/mail-1.json"), text)
         self.assertIn("may or may not have moved", text)
         self.assertIn("Undo...", text)
 
     def test_another_error_still_names_the_undo_file(self):
         text = stopped_text("disk full", Path("/tmp/example/undo/mail-1.json"), False)
-        self.assertIn("Undo file: /tmp/example/undo/mail-1.json", text)
+        self.assertIn("Undo file: %s" % Path("/tmp/example/undo/mail-1.json"), text)
         self.assertNotIn("may or may not have moved", text)
         self.assertIn("already have been changed", text)
 

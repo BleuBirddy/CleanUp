@@ -1253,6 +1253,7 @@ class DefaultDesktopPathTests(unittest.TestCase):
         with mock.patch("cleanup.desktop_cleaner.sys.platform", "linux"):
             self.assertEqual(default_desktop_path(), self.home / "Schreibtisch")
 
+    @unittest.skipIf(sys.platform.startswith("win"), "Linux-only lookup: /data/desk is not absolute on Windows")
     def test_linux_honours_xdg_config_home(self):
         elsewhere = self.home / "cfg"
         elsewhere.mkdir()

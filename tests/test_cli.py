@@ -20,6 +20,7 @@ from cleanup.models import ApplyResult, LabelAction, Move, Report, Rules, TrashA
 from cleanup.rules import RulesError
 from cleanup.safety import SafetyError, account_fingerprint
 from cleanup.undo import UndoError, UndoLog
+from tests import shell_quoted
 
 # Distinctive on purpose: if it ever shows up in output the assertions below catch it.
 FAKE_PASSWORD = "Zq7-fake-app-password-0451"
@@ -114,8 +115,14 @@ class CliTestCase(unittest.TestCase):
         self.rules = Rules()
         self.rules_calls = []
 
-        # Empty environment: no CLEANUP_IMAP_* variable of the person running the tests can leak in.
-        self.start(mock.patch.dict(os.environ, {"CLEANUP_HOME": str(self.home)}, clear=True))
+        # Nearly empty environment: no CLEANUP_IMAP_* variable of the person running the tests can leak in.
+        # A throwaway home, so the real one is never used; SYSTEMROOT is needed to start Python on Windows.
+        user_home = self.root / "user-home"
+        user_home.mkdir()
+        environment = {"CLEANUP_HOME": str(self.home), "HOME": str(user_home), "USERPROFILE": str(user_home)}
+        if "SYSTEMROOT" in os.environ:
+            environment["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+        self.start(mock.patch.dict(os.environ, environment, clear=True))
         self.session_class = make_session_class()
         self.start(mock.patch("cleanup.cli.MailSession", self.session_class))
         self.start(mock.patch("cleanup.cli.load_rules", side_effect=self.fake_load_rules))
@@ -344,7 +351,7 @@ class MailCommandTests(CliTestCase):
         self.assertEqual(self.session_class.instances[0].trash_applied, [TRASH])
         undo_file = self.undo_file_from(out)
         self.assertTrue(undo_file.is_file())
-        self.assertIn("cleanup undo %s --user file@example.org" % undo_file, out)
+        self.assertIn("cleanup undo %s --user %s" % (shell_quoted(undo_file), shell_quoted("file@example.org")), out)
         self.assertTrue(self.session_class.instances[0].closed)
 
     def test_trash_nothing_eligible_never_applies(self):
@@ -909,7 +916,7 @@ class UndoNoticeTests(CliTestCase):
         self.assertIn("Interrupted", err)
         self.assertIn("may or may not", err)
         self.assertIn("Undo file: ", err)
-        self.assertIn("--user file@example.org", err)
+        self.assertIn("--user %s" % shell_quoted("file@example.org"), err)
 
     def test_lost_connection_during_mail_apply_prints_undo_path_and_exits_3(self):
         class Session(make_session_class()):
@@ -936,12 +943,17 @@ class UndoNoticeTests(CliTestCase):
     def test_mail_undo_hint_includes_the_address(self):
         _, out, _ = self.run_cli("label", "--apply", *self.sign_in_args())
         undo_file = re.search(r"^Undo file: (.+)$", out, re.M).group(1)
-        self.assertIn("To undo, run: cleanup undo %s --user file@example.org" % undo_file, out)
+        self.assertIn("To undo, run: cleanup undo %s --user %s"
+                      % (shell_quoted(undo_file), shell_quoted("file@example.org")), out)
 
     def test_undo_hint_quotes_paths_with_spaces(self):
         with mock.patch.dict(os.environ, {"CLEANUP_HOME": str(self.root / "with space")}):
             _, out, _ = self.run_cli("label", "--apply", *self.sign_in_args())
-        self.assertRegex(out, r"To undo, run: cleanup undo '[^']*with space[^']*\.json' --user file@example\.org")
+        undo_file = re.search(r"^Undo file: (.+)$", out, re.M).group(1)
+        self.assertIn("with space", undo_file)
+        quoted = shell_quoted(undo_file)
+        self.assertIn(quoted[0], "'\"")  # a path with a space must be wrapped in quotes
+        self.assertIn("To undo, run: cleanup undo %s --user %s" % (quoted, shell_quoted("file@example.org")), out)
 
 
 class RobustnessTests(CliTestCase):
@@ -966,6 +978,7 @@ class RobustnessTests(CliTestCase):
         _, out, _ = self.run_cli("label", *self.sign_in_args())
         self.assertNotIn("\u202e", out)
 
+    @unittest.skipIf(sys.platform.startswith("win"), "Windows cannot create a folder name with control characters")
     def test_nothing_to_sort_message_is_sanitised_too(self):
         weird = self.root / "Desk\x1b[2Jtop\u202e"
         weird.mkdir()
@@ -1163,7 +1176,7 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(applied.returncode, 0, applied.stderr)
         self.assertNotEqual(self.tree(), before)
         text = applied.stdout.decode("ascii")
-        undo_path = re.search(r"^Undo file: (.+)$", text, re.M).group(1)
+        undo_path = re.search(r"^Undo file: (.+)$", text, re.M).group(1).strip()  # Windows ends lines with \r\n
         self.assertTrue(Path(undo_path).is_file())
         undone = self.run_main("undo", undo_path)
         self.assertEqual(undone.returncode, 0, undone.stderr)
